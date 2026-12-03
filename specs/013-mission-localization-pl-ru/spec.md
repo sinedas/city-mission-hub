@@ -2,7 +2,7 @@
 
 **Feature Branch**: `013-mission-localization-pl-ru`
 **Created**: 2026-11-10
-**Status**: Analysis / Draft
+**Status**: App side released in prod2 (language registry, plurals, PL/RU missions from build 161); remote mission list has them since data `75a0adf` (2026-12-02), wizard PL/RU still `locked: true` (open, S2-6). Website PL/RU built locally, uncommitted (`web-plan.md`). (status updated 2026-12-03)
 **Input**: "Prepare the app for Polish and Russian. Stage 1 is content: the missions *Nuotykis Londone* and *Bernardinų burtininkas* adapted to both languages. Decide what is translated directly and what must be adapted (e.g. the *Batuotas katinas* jigsaw, the heart crossword), and which images must be replaced."
 
 Per-task detail with PL/RU proposals: [content-inventory.md](./content-inventory.md).

@@ -43,6 +43,7 @@ These apply on every machine unless `~/.claude/city-mission.local.md` (outside g
 - Findings from subagents are candidates; check them before they count.
 - Localization: built for N languages (registry, fallback chain, `Intl`), no `lt` / `en` special cases.
 - Prefer simple, readable code; follow the patterns already in the repo; fix root causes.
+- Keep spec state current: when the user says something was committed, pushed, released or checked on a device, update that spec's `Status` line and §Built (`/sync-remote` asks about it after each push).
 
 ## Checking a change
 
@@ -58,4 +59,4 @@ What may run on the current machine (network, databases, workspace) is decided b
 ## Where things are
 
 - [docs/](../docs/README.md): architecture, conventions (read before writing backend or app code), deployment, testing, how Claude sessions work here. Viewer: `npm run docs` in this repo → http://localhost:3000.
-- [specs/](../specs/README.md): one folder per feature (`NNN-short-name`, next 021), state at the top of each main file. **Write new specs only here**, never in `city-alert-ai/specs` (archive). `/specify` writes one, `/verify` checks a change against rules, conventions and its spec.
+- [specs/](../specs/README.md): one folder per feature (`NNN-short-name`, next 022), state at the top of each main file. **Write new specs only here**, never in `city-alert-ai/specs` (archive). `/specify` writes one, `/verify` checks a change against rules, conventions and its spec.

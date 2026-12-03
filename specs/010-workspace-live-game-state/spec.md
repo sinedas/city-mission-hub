@@ -2,7 +2,7 @@
 
 **Feature Branch**: `010-workspace-live-game-state`
 **Created**: 2026-11-04
-**Status**: Implemented 2026-11-04 in backend, workspace and app; not yet run or checked on a device (backend tests, workspace on dev, phone)
+**Status**: Backend committed `8e9099b` 2026-11-04 on `prod` (deployed); app side in prod2; workspace committed (`12a7c92`). Device / workspace check not recorded. (status updated 2026-12-03)
 **Priority**: Medium
 **Input**: User description: "When a player starts a mission I want to see the start location on the map in city-alert-workspace. I also want to see that the game was paused, and that a task was started (e.g. the player has only just begun it). Changes in city-alert, backend and workspace. The workspace must never be run against the production backend from the author's current computer, so the workspace part is written without a run-time check and checked later on another computer."
 

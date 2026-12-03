@@ -2,7 +2,7 @@
 
 **Feature Branch**: `011-security-hardening-race-code`
 **Created**: 2026-11-05
-**Status**: Draft
+**Status**: Partly live — S1 (1–4, 5b) deployed; minimum-version gate and update screens released in prod2; R8 on in prod2. S3 (7-character codes, race access check) built 2026-12-02: app side in prod2, backend uncommitted, migration 31 not applied. Device checks open (`specs/005-native-maps/prod2-gaps.md`). (status updated 2026-12-03)
 **Priority**: High
 **Input**: User description: "Security question: knowing the apiKey, can someone read other players' photos, and what else can be read? Then: prioritise backend fixes for today; force players onto the new app version (prod2 release with native maps) by switching race codes to 7 characters; fold in R8 (spec 004) and the launch update check (spec 007); send the real app version on game start so it is visible in city-alert-workspace. Work iteratively from a separate backlog." Follow-up (2026-11-05): "incorporate `specs/007-app-update/research.md`: have a minimum version requirement and force the user to update."
 

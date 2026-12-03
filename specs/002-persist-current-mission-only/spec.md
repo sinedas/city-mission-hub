@@ -2,7 +2,7 @@
 
 **Feature Branch**: `002-persist-current-mission-only`
 **Created**: 2026-10-12
-**Status**: Draft
+**Status**: Done — only the current mission's tasks are persisted (`selectPersistedMissionContent`, `store/useGameStore.ts`); released in prod2. (status updated 2026-12-03)
 **Priority**: Medium
 **Input**: User description: "Persist only the current mission's tasks in game-store (city-alert mobile). Today partialize persists cachedTasks for ALL active missions (~330 KB, grows with every new mission) plus cachedChallenges; zustand persist JSON.stringifies this on every set() on the JS thread (GPS every ~2s). Change: persist only cachedTasks[currentChallenge]; on mid-game cold start (sync is skipped) the active mission's tasks must still come from persisted state, and the other missions must be backfilled from the sync copy so that after the game ends in the same session other missions remain startable. Gameplay snapshot semantics (tasks frozen at game start) must stay." — "ateity misijų tik daugės, todėl tikrai reikia saugoti vienos misijos"
 

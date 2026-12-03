@@ -5,6 +5,11 @@
 **Benchmark**: current enterprise practice for a small product team — secure by default, every deploy gated by tests, reproducible releases, observability, documented contracts.
 **Status**: findings only, nothing changed. Headline claims marked ✔ were re-checked by hand; others come from the per-area audits and carry their evidence.
 
+**Re-check 2026-12-03** (code read again, nothing fixed in code yet):
+- Still open as written: 2 (fallback secrets in `jwtAuth.ts:8`, `server.js:27`, `apiKeyAuth.js:4`; `deploy.sh` still there), 3 (deploy runs only tsc), 4 (`photoController.ts:111` read-check-write), 5 (token in AsyncStorage, `useAuthStore.ts:72`, prod2 and reactmap), 6 (`sampleRate: isProduction ? 0.5`), 7 (submit only on a manual iOS production run), 8 (no SIGTERM handler), 10 (`city-alert/.env` tracked, 15 `.rej`), 11 (web / workspace deploys without `needs:`, Node 20), 12 (client sends the prompt).
+- Changed: **1** done another way — specs and project docs moved to `city-mission-hub` (private remote); 009 logs not carried over; `city-alert-ai` stays a local archive with only the generic kit. **Docs drift (3.2, 3.4)** fixed — hub `docs/conventions.md`, `deployment.md`, `environments.md` replace the constitutions, checked against code; manager documented as a local server; pentagram spec renumbered 020. **19**: 31 migration files now (29–31 uncommitted in the backend working tree).
+- New, not in the list above: the backend deploy still fails without the Paysera variables / secret although Paysera is off (`deploy-prod.yml` checks, see `docs/deployment.md`); prod2 release gaps in `specs/005-native-maps/prod2-gaps.md`.
+
 ---
 
 ## 1. Summary
@@ -31,46 +36,46 @@ The product engineering is good for its size: offline-first app with a large tes
 Severity H/M/L · complexity LOW/MEDIUM/HIGH (no time estimates).
 
 ### Do first — high value, low effort
-| # | Item | Where | Sev | Cx |
-|---|------|-------|-----|----|
-| 1 | **Push city-alert-ai to a private remote** (1 commit, all specs and constitutions only on this machine); redact the staged prod logs first (`specs/009…/*.log`, 1 email) ✔ | city-alert-ai | H | LOW |
-| 2 | **Fail at startup without secrets; delete `deploy.sh`** (latent, corrected 2026-12-02): `JWT_SECRET \|\| 'dev-secret-change-in-production'` (`jwtAuth.ts:8`) ✔ is not used in prod (CI passes `JWT_SECRET` from Secret Manager, `deploy-prod.yml:182`), but any deploy without it would sign tokens with a public string. `X_API_KEY \|\| 'dev-test-key-12345'` (`server.js:27`, `apiKeyAuth.js:4`) changes little: the app ships that literal as its key (`city-alert/constants/gameDefaults.ts:471`), so the prod key is effectively public anyway (see 12). `deploy.sh` (last change 2026-05-03) deploys to `us-central1` without `JWT_SECRET` — delete it; check `gcloud run services list` for a leftover US service | backend | M | LOW |
-| 3 | **Run backend Jest in CI before deploy** (deploy-prod runs only tsc; 1 failing test `archiveServiceReview.test.js:84`; coverage gate 0 %, actual 33.7 %) | backend | H | LOW |
-| 4 | **Atomic photo job commit** (downgraded 2026-12-02, H → L): `UPDATE … WHERE status='uploading' RETURNING` instead of read-check-write (`photoController.ts:111/150`) ✔. Two commits of one job would start two AI runs, but the app never sends them: one commit per job right after init (`PhotoValidationInput.tsx:217`), no retry in `apiClient`, auto-resume only polls, a double tap makes two jobs. Only a hand-made client could; hardening, do with 12 | backend | L | LOW |
-| 5 | **JWT in SecureStore**: 365-day token persisted in AsyncStorage (`useAuthStore.ts:72`), `expo-secure-store` unused ✔ | mobile | H | LOW |
-| 6 | **Sentry `sampleRate` 1.0 in prod** (now 0.5 — half the errors dropped) ✔ | mobile | H | LOW |
-| 7 | **Fix the iOS submit condition**: pushes build `platform=all`, submit runs only for `ios` ✔ → production pushes never submit; no Android submit | mobile CI | H | LOW |
-| 8 | **Graceful shutdown + stale-job reaper**: no SIGTERM handler; background work via `setImmediate` dies with the instance; check Cloud Run CPU allocation | backend | H | LOW |
-| 9 | **Website: "Cookie settings" link** to withdraw consent (GDPR Art. 7(3)); now only "clear localStorage" | web | H | LOW |
-| 10 | **Repo hygiene with privacy impact**: `.env` tracked in city-alert despite `.gitignore` ✔ (EXPO_PUBLIC only, still untrack); `docs/TESTING.md` is a list of emails ✔; invoices `saskaitos/` in city-alert-tools; 15 `*.rej` leftovers | all | M | LOW |
-| 11 | **Deploys `needs:` tests** in web, workspace, mobile; Node 20 → 24 in workflows | CI | M | LOW |
+| ✓ | # | Item | Where | Sev | Cx |
+|---|---|------|-------|-----|----|
+| ✅ | 1 | **Push city-alert-ai to a private remote** — closed 2026-12-03: specs and project docs moved to `city-mission-hub` (private remote), 009 logs not carried over; `city-alert-ai` stays a local archive of the generic kit | city-alert-ai | — | — |
+| ⬜ | 2 | **Fail at startup without secrets; delete `deploy.sh`** (latent, corrected 2026-12-02): `JWT_SECRET \|\| 'dev-secret-change-in-production'` (`jwtAuth.ts:8`) ✔ is not used in prod (CI passes `JWT_SECRET` from Secret Manager, `deploy-prod.yml:182`), but any deploy without it would sign tokens with a public string. `X_API_KEY \|\| 'dev-test-key-12345'` (`server.js:27`, `apiKeyAuth.js:4`) changes little: the app ships that literal as its key (`city-alert/constants/gameDefaults.ts:471`), so the prod key is effectively public anyway (see 12). `deploy.sh` (last change 2026-05-03) deploys to `us-central1` without `JWT_SECRET` — delete it; check `gcloud run services list` for a leftover US service | backend | M | LOW |
+| ⬜ | 3 | **Run backend Jest in CI before deploy** (deploy-prod runs only tsc; 1 failing test `archiveServiceReview.test.js:84`; coverage gate 0 %, actual 33.7 %) | backend | H | LOW |
+| ⬜ | 4 | **Atomic photo job commit** (downgraded 2026-12-02, H → L): `UPDATE … WHERE status='uploading' RETURNING` instead of read-check-write (`photoController.ts:111/150`) ✔. Two commits of one job would start two AI runs, but the app never sends them: one commit per job right after init (`PhotoValidationInput.tsx:217`), no retry in `apiClient`, auto-resume only polls, a double tap makes two jobs. Only a hand-made client could; hardening, do with 12 | backend | L | LOW |
+| ⬜ | 5 | **JWT in SecureStore**: 365-day token persisted in AsyncStorage (`useAuthStore.ts:72`), `expo-secure-store` unused ✔ | mobile | H | LOW |
+| ⬜ | 6 | **Sentry `sampleRate` 1.0 in prod** (now 0.5 — half the errors dropped) ✔ | mobile | H | LOW |
+| ⬜ | 7 | **Fix the iOS submit condition**: pushes build `platform=all`, submit runs only for `ios` ✔ → production pushes never submit; no Android submit | mobile CI | H | LOW |
+| ⬜ | 8 | **Graceful shutdown + stale-job reaper**: no SIGTERM handler; background work via `setImmediate` dies with the instance; check Cloud Run CPU allocation | backend | H | LOW |
+| ⬜ | 9 | **Website: "Cookie settings" link** to withdraw consent (GDPR Art. 7(3)); now only "clear localStorage" | web | H | LOW |
+| ⬜ | 10 | **Repo hygiene with privacy impact**: `.env` tracked in city-alert despite `.gitignore` ✔ (EXPO_PUBLIC only, still untrack); `docs/TESTING.md` is a list of emails ✔; invoices `saskaitos/` in city-alert-tools; 15 `*.rej` leftovers | all | M | LOW |
+| ⬜ | 11 | **Deploys `needs:` tests** in web, workspace, mobile; Node 20 → 24 in workflows | CI | M | LOW |
 
 ### Next — high value, medium effort
-| # | Item | Where | Sev | Cx |
-|---|------|-------|-----|----|
-| 12 | **Photo endpoints**: no JWT on `/v1/photo/validate/*` and the client sends the AI `prompt` ✔ → anyone with the (public, bundled) API key can use the backend as a vision proxy up to the daily cap. Resolve prompts on the server (task id → prompt), require JWT; compare with what spec 011 already decided (race-code / admin-login failure limits were not found in `src` — verify against spec 011) | backend + app | H | MEDIUM |
-| 13b | **iOS 27 SDK before April 2027** (Apple ITMS-90725 on build 161, 2026-12-02): iOS builds run on the default EAS image for SDK 54 (no `ios.image` in `eas.json`), i.e. Xcode 26 / iOS 26.0 SDK; from April 2027 App Store Connect accepts only Xcode 27+ builds. Try a newer `ios.image` on `staging` first; if SDK 54 / RN 0.81 does not build or is unsupported on Xcode 27, upgrade Expo SDK together with item 28. See §7. Deadline-driven | mobile | H | LOW (image) / HIGH (SDK upgrade) |
-| 13a | **Stable backend address `api.citymission.lt`** (decided to add 2026-12-02): the app already takes `apiUrl` from `url.json` (`services/dataSync.ts:176`), but its bundled default, web (`src/config/backendPublic.ts`), workspace (`src/lib/api.ts`, `deploy.yml`), manager (`photoTransform/pipeline.ts`), tools and the external dashboards (Montonio / RevenueCat webhooks, possibly OAuth) hold the `…run.app` URL. One own hostname means a re-created backend (new project / region / service after a compromise or a move) needs only DNS / proxy changed. See §6 | backend, all clients | M | LOW–MEDIUM |
-| 13 | **Separate staging from production**: one Cloud Run backend for all EAS profiles; content: every build reads `city-alert-data` branch `stage` (`gameDefaults.ts:3`), so one push changes prod (`appUpdate.minBuild`, `apiUrl`); no tags → rollback by hand. Prod builds read a `prod` branch or a tagged `url.json`; staging backend service | backend, data, app | H | MEDIUM |
-| 14 | **Content validation as a gate**: CI runs after push to `stage` (already live); `validate.js` knows 8 task types (data uses `matchmaker`, `chain`, `bomb`), 678 errors locally; lockfile untracked, `npm install` in CI. JSON Schema from `gameTypes.ts`, required PR check, `npm ci` | data | H | MEDIUM |
-| 15 | **Security headers** (`public/_headers`: CSP, HSTS, `frame-ancestors`) on web (payment page) and workspace; **workspace admin session** instead of the Basic Auth password in localStorage | web, workspace, backend | H | MEDIUM |
-| 16 | **Mobile analytics consent / opt-out**: PostHog starts and identifies without any choice; `optOut()` exists, unused. Legal view on opt-in | mobile | H | MEDIUM |
-| 17 | **Mobile `tsc` to zero, then tsc + eslint in CI**: 106 errors (28 app — e.g. invalid `maxAge` in `services/location.ts:114`, dead template files `hello-wave.tsx`, `parallax-scroll-view.tsx`), 18 eslint errors | mobile | H | MEDIUM |
-| 18 | **Structured logging** (JSON with GCP severity, request id), error tracking and 5xx / job-failure alerts on the backend; 166 raw `console.*`, 13 log lines with email | backend | M | LOW–MEDIUM |
-| 19 | **Migration tool** tracking applied migrations (30 SQL files, drift already documented), `statement_timeout` | backend | M | MEDIUM |
-| 20 | **Branch protection + PRs + release tags** on `prod`, `prod2`, `stage`, `main`; 0 / 325 commits Conventional; no tags anywhere | all | M | LOW |
+| ✓ | # | Item | Where | Sev | Cx |
+|---|---|------|-------|-----|----|
+| ⬜ | 12 | **Photo endpoints**: no JWT on `/v1/photo/validate/*` and the client sends the AI `prompt` ✔ → anyone with the (public, bundled) API key can use the backend as a vision proxy up to the daily cap. Resolve prompts on the server (task id → prompt), require JWT; compare with what spec 011 already decided (race-code / admin-login failure limits were not found in `src` — verify against spec 011) | backend + app | H | MEDIUM |
+| ⬜ | 13b | **iOS 27 SDK before April 2027** (Apple ITMS-90725 on build 161, 2026-12-02): iOS builds run on the default EAS image for SDK 54 (no `ios.image` in `eas.json`), i.e. Xcode 26 / iOS 26.0 SDK; from April 2027 App Store Connect accepts only Xcode 27+ builds. Try a newer `ios.image` on `staging` first; if SDK 54 / RN 0.81 does not build or is unsupported on Xcode 27, upgrade Expo SDK together with item 28. See §7. Deadline-driven | mobile | H | LOW (image) / HIGH (SDK upgrade) |
+| ⬜ | 13a | **Stable backend address `api.citymission.lt`** (decided to add 2026-12-02): the app already takes `apiUrl` from `url.json` (`services/dataSync.ts:176`), but its bundled default, web (`src/config/backendPublic.ts`), workspace (`src/lib/api.ts`, `deploy.yml`), manager (`photoTransform/pipeline.ts`), tools and the external dashboards (Montonio / RevenueCat webhooks, possibly OAuth) hold the `…run.app` URL. One own hostname means a re-created backend (new project / region / service after a compromise or a move) needs only DNS / proxy changed. See §6 | backend, all clients | M | LOW–MEDIUM |
+| ⬜ | 13 | **Separate staging from production**: one Cloud Run backend for all EAS profiles; content: every build reads `city-alert-data` branch `stage` (`gameDefaults.ts:3`), so one push changes prod (`appUpdate.minBuild`, `apiUrl`); no tags → rollback by hand. Prod builds read a `prod` branch or a tagged `url.json`; staging backend service | backend, data, app | H | MEDIUM |
+| ⬜ | 14 | **Content validation as a gate**: CI runs after push to `stage` (already live); `validate.js` knows 8 task types (data uses `matchmaker`, `chain`, `bomb`), 678 errors locally; lockfile untracked, `npm install` in CI. JSON Schema from `gameTypes.ts`, required PR check, `npm ci` | data | H | MEDIUM |
+| ⬜ | 15 | **Security headers** (`public/_headers`: CSP, HSTS, `frame-ancestors`) on web (payment page) and workspace; **workspace admin session** instead of the Basic Auth password in localStorage | web, workspace, backend | H | MEDIUM |
+| ⬜ | 16 | **Mobile analytics consent / opt-out**: PostHog starts and identifies without any choice; `optOut()` exists, unused. Legal view on opt-in | mobile | H | MEDIUM |
+| ⬜ | 17 | **Mobile `tsc` to zero, then tsc + eslint in CI**: 106 errors (28 app — e.g. invalid `maxAge` in `services/location.ts:114`, dead template files `hello-wave.tsx`, `parallax-scroll-view.tsx`), 18 eslint errors | mobile | H | MEDIUM |
+| ⬜ | 18 | **Structured logging** (JSON with GCP severity, request id), error tracking and 5xx / job-failure alerts on the backend; 166 raw `console.*`, 13 log lines with email | backend | M | LOW–MEDIUM |
+| ⬜ | 19 | **Migration tool** tracking applied migrations (30 SQL files, drift already documented), `statement_timeout` | backend | M | MEDIUM |
+| ⬜ | 20 | **Branch protection + PRs + release tags** on `prod`, `prod2`, `stage`, `main`; 0 / 325 commits Conventional; no tags anywhere | all | M | LOW |
 
 ### Later — structural
-| # | Item | Sev | Cx |
-|---|------|-----|----|
-| 21 | Type `useGameStore` (2439 lines, `create<any>`), then slices; route-level error boundaries | H | HIGH |
-| 22 | Device E2E (Maestro): start → task → photo (mock) → end | H | MEDIUM |
-| 23 | Shared mission / task schema used by app, web, manager, tools, validators; OpenAPI / zod for the backend (`specs/api.json` stale: 25 of 38+ routes) | H | MEDIUM–HIGH |
-| 24 | Cloud Tasks stage 2 (spec 009) with atomic claim; multi-instance-safe limits; TS for the JS services (16 files, incl. `validationProcessor.js`) | H | HIGH |
-| 25 | Shorter JWT + refresh, drop legacy `X-User-Id`; CI via Workload Identity instead of a JSON key; SHA-tagged images in Artifact Registry | M | MEDIUM |
-| 26 | Accessibility pass (49 labels on 185 touchables; lint rule), hard-coded LT strings, permission texts per language | M | MEDIUM |
-| 27 | LICENSE files; asset source / license registry for images and audio (Wikimedia paintings without recorded licenses) | M | LOW–MEDIUM |
-| 28 | Dependabot / Renovate; `expo-av` → `expo-audio` (removed in SDK 55; blocks the SDK upgrade in 13b); vitest 1 → current, drop react-test-renderer; `@google-cloud/vertexai` → `@google/genai` | M | LOW–MEDIUM |
+| ✓ | # | Item | Sev | Cx |
+|---|---|------|-----|----|
+| ⬜ | 21 | Type `useGameStore` (2439 lines, `create<any>`), then slices; route-level error boundaries | H | HIGH |
+| ⬜ | 22 | Device E2E (Maestro): start → task → photo (mock) → end | H | MEDIUM |
+| ⬜ | 23 | Shared mission / task schema used by app, web, manager, tools, validators; OpenAPI / zod for the backend (`specs/api.json` stale: 25 of 38+ routes) | H | MEDIUM–HIGH |
+| ⬜ | 24 | Cloud Tasks stage 2 (spec 009) with atomic claim; multi-instance-safe limits; TS for the JS services (16 files, incl. `validationProcessor.js`) | H | HIGH |
+| ⬜ | 25 | Shorter JWT + refresh, drop legacy `X-User-Id`; CI via Workload Identity instead of a JSON key; SHA-tagged images in Artifact Registry | M | MEDIUM |
+| ⬜ | 26 | Accessibility pass (49 labels on 185 touchables; lint rule), hard-coded LT strings, permission texts per language | M | MEDIUM |
+| ⬜ | 27 | LICENSE files; asset source / license registry for images and audio (Wikimedia paintings without recorded licenses) | M | LOW–MEDIUM |
+| ⬜ | 28 | Dependabot / Renovate; `expo-av` → `expo-audio` (removed in SDK 55; blocks the SDK upgrade in 13b); vitest 1 → current, drop react-test-renderer; `@google-cloud/vertexai` → `@google/genai` | M | LOW–MEDIUM |
 
 ## 3. Findings by component
 

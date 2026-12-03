@@ -2,7 +2,7 @@
 
 **Feature Branch**: `015-mission-start-prefetch`
 **Created**: 2026-11-24
-**Status**: §3.2 worker pool + `image prefetch` / `audio prefetch` ⚡ timing implemented 2026-11-24 (uncommitted; tests `__tests__/unit/services/contentCacheDownloadPool.test.ts`). Device comparison done 2026-11-24 (`compare/README.md`): 60 images ~3.6 s old → ~2.4 s new on Wi-Fi, map not slower. §3.1 not started; its baseline is `check` ≈ 180–260 ms for 61 files.
+**Status**: §3.2 worker pool + `image prefetch` / `audio prefetch` ⚡ timing released in prod2 (device comparison 2026-11-24, `compare/README.md`). §3.1 (parallel cache check) not done — prod2 still checks files one by one (`services/contentCache.ts`); §7 (wizard images, owner) not checked. (status updated 2026-12-03)
 **Priority**: Low (the app already feels smooth; this trims waiting, it fixes no visible bug)
 **Input**: Brainstorm on what slows the app at mission start (circle, tasks, GPS start, parallel image loading into cache) and which cheap wins exist.
 

@@ -1,5 +1,7 @@
 # 005 Native Maps — Backlog
 
+> **Closed 2026-12-03.** 005 is released in prod2. Open items continue in [021 prod2 follow-ups](../021-prod2-follow-ups/spec.md); some ticks here are stale (28 and 32 were never built, see [prod2-gaps.md](prod2-gaps.md)).
+
 Iterative work list for finishing the Leaflet → react-native-maps (Google) migration.
 Repo: `city-alert`, branch `reactmap`. One item at a time; analysis results go to
 `research.md` in this folder, then `/n-104-specify`. Tick `[x]` when done; numbers stay stable.

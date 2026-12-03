@@ -2,7 +2,7 @@
 
 **Feature Branch**: `004-android-r8-optimization`
 **Created**: 2026-10-26
-**Status**: Implemented in config (2026-11-13), device checks pending
+**Status**: Done — R8 on (`enableMinifyInReleaseBuilds`, `app.config.js:134`), released in prod2 and working. The on/off staging comparison (TC-1…10) was not recorded. (status updated 2026-12-03)
 **Priority**: High
 **Input**: User description: "Android vitals overview — 1 issue needs attention: DEX code optimisation is below our threshold. Improve your percentages in the following categories: Obfuscation (2%). Percentages under 25% in any category of your app may impact your visibility and publishing capabilities on Google Play. To prevent this, optimise your app by the deadline. Memory usage — Bad behaviour. Release name: 134 (1.0.25). Analize, po to atskirai specifikacija."
 

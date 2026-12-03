@@ -1,5 +1,7 @@
 # 007 App Update — Research and Backlog
 
+**Status**: Done — merged into 011 and released in prod2 (`AppUpdateGate`, `url.json` `appUpdate`). Still open there: raise `appUpdate` for prod2 and a language fallback for "what's new" (`specs/005-native-maps/prod2-gaps.md`). (status updated 2026-12-03)
+
 > **Incorporated into [011](../011-security-hardening-race-code/spec.md) on 2026-11-05** (FR-A07, FR-A11–FR-A19; backlog items 12, 14a–14j, 29). Open questions answered there (Round 3): `url.json` only (Q-5), let a running or paused game finish (Q-4), recommended screen on every launch (Q-1), mission-level safety net D-8 in prod2, Android in-app updates not now (Q-3), texts drafted by the agent and approved by the PO (Q-2). Work is tracked in 011 `backlog.md`; this file is kept as research.
 
 Players on an old app build get new mission data their app cannot handle. The

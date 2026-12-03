@@ -1,6 +1,6 @@
 ---
 name: sync-remote
-description: Fetch a repo's remote branch and check that the local files match it (content, missing or extra files, executable bit, unpushed commits); if they match, point the local branch at the remote without touching the files. Use after changes were pushed from another computer ("paimk iš remote", "patikrink ar atitinka", "sync with remote"), or /sync-remote [repo] [branch].
+description: Fetch a repo's remote branch and check that the local files match it (content, missing or extra files, executable bit, unpushed commits); if they match, point the local branch at the remote without touching the files, then offer to update the state of the related specs (and /verify). Use after changes were pushed from another computer ("paimk iš remote", "patikrink ar atitinka", "sync with remote"), or /sync-remote [repo] [branch].
 ---
 
 # Sync with the remote
@@ -16,6 +16,12 @@ The usual case: changes were carried here as a diff (`/pack-changes`), committed
    - **Files differ** (exit 3): change nothing. Show the differences (`git -C <repo> diff origin/<b> -- <file>` for a file that exists on both sides) and ask the user which side is right. Taking the remote over local changes discards work: only after the user says so, and copy the local versions to the scratchpad first.
    - **Local commits not on the remote**: `--align` refuses; ask the user (push them, or rebase).
 4. Never commit or push.
+5. **Spec state** (after a successful `--align`, not for `city-mission-hub` itself). The push is the moment a spec's state moves on, so bring the specs up to date:
+   - Pushed files: `git -C <repo> diff --name-only <old local HEAD from the "Local:" line>..origin/<b>`.
+   - Related specs in `city-mission-hub/specs/`: those that name these files or this repo in their Changes / Built sections, and those whose `Status` says "uncommitted" for this repo. Read their `Status` and §Built.
+   - What the push means here: backend `prod` → deployed to Cloud Run; data `stage` → live content; web / workspace `main` → deployed to Cloudflare Pages; app `prod` / `prod2` → a build is made, release to the stores unknown; other branches → committed only. Migrations in the push are not applied by it (say so if one is there).
+   - Ask the user in one question, per spec: update `Status` to the new state (proposed line shown, e.g. "Committed `abc1234` 2026-12-03 on `prod`, deployed; device check pending")? Run `/verify` first if §Built has no test results or the spec lists checks not done? Is something done that the code cannot show (device check, store release)?
+   - Then update only what the user agreed: the `Status` line (replace, don't append), §Built (commit, date, tests and result), the spec's mark (✅ 🟡 ⬜ ➖) in `specs/README.md`. Say which spec files changed.
 
 ## Executable bit
 

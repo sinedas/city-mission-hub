@@ -52,4 +52,4 @@ system dialog again while it can be shown, otherwise the app settings.
 - Map banner during the game when the permission is gone (backlog 43).
 - iOS precise-location off cannot be detected through expo-location; fixes of ~1–3 km show
   "GPS accuracy poor". A native check (`accuracyAuthorization`) would need a module.
-- Ask the first time on the mission start screen with a short explanation instead of at app launch.
+- ~~Ask the first time on the mission start screen with a short explanation instead of at app launch.~~ Rejected 2026-12-03 (user): location is core to the game, the app asks at start.

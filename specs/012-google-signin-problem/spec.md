@@ -2,7 +2,7 @@
 
 **Feature Branch**: `012-google-signin-problem`
 **Created**: 2026-11-08
-**Status**: Implemented (tests written, not run)
+**Status**: Done — released in prod2: cancel handled as `{ type: 'cancelled' }` (`hooks/useGoogleAuth.ts:215`), sign-out also signs out of Google (`revokeAccess` + `signOut`, `:303`, `:312`). The unit tests were written but never run. (status updated 2026-12-03)
 **Priority**: Medium
 **Input**: Sentry issue 90634786 ("ID token not received from Google Sign-In", app 1.0.54 build 154, Android 11, OnePlus 8 Pro), see [signing_problem.log](./signing_problem.log). Follow-up: "after signing in once with an account, the next sign-in happens without asking; sometimes I want to test with another user."
 

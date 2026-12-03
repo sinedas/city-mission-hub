@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-fixed-task-ring`
 **Created**: 2026-09-17
-**Status**: Draft
+**Status**: Done — built in city-alert-web (`isFixedTaskRingMission`, `MissionCard.tsx`, tests), committed `6035f57` on `main` 2026-09-17, deployed. (status updated 2026-12-03)
 **Priority**: Medium
 **Input**: User description: "ziure esme tokia kad visose burtininko lagamino ir kuprines misijose as pakeiciau conept, dabar uzduociu ratas yra fixed. reikia perziureti city_alert_web, ir esme kad nereikia start'o ir finisnh'o pozicionuoti. visur reikia padaryti mazdaug taip 'details': 'Cathedral square, Bernardinai Garden, St. Anne's Church. Start anywhere and complete the tasks in any order.', ir tas turi buti web'e, bei web'o kortelese, faq ir duk reikia pakeisti klausima. Nuo kur galime pradeti zaidima. kad pradeti galima nuo bet ir bet kurios uzduoties, taciau rekomenduojama nuo ten ir ten (pirma uzuodtis)"
 

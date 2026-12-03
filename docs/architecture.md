@@ -56,7 +56,7 @@ flowchart LR
 5. App polls `GET …/status` and shows the result; the transformed image may arrive later.
 Daily caps on checks and transformations, counted per Vilnius day.
 
-**Races.** A race is created in the app or bought on the website (Montonio → voucher email with the race code; Paysera switched off 2026-08-25). Teams join with the code. New codes are 7 characters (5 digits + 2 upper-case letters, letters in random positions); builds that do not identify themselves (older than prod2) still get 6 digits, since they can only type digits. Leaderboard and photos of a 7-character race are only for its creator and participants.
+**Races.** A race is created in the app or bought on the website (Montonio → voucher email with the race code; Paysera switched off 2026-08-25). Teams join with the code. Production issues 6-digit codes. 7-character codes (5 digits + 2 upper-case letters) and "leaderboard and photos only for the creator and participants" are built (spec 011 S3, 2026-12-02): the app side is in prod2 (accepts both), the backend side is uncommitted and needs migration 31 first. Builds older than prod2 can only type digits, so they will keep getting 6-digit codes.
 
 **Accounts.** Anonymous device id by default; Google and Apple sign-in give a JWT (365 days). Subscriptions through RevenueCat (store purchases, webhook to the backend).
 

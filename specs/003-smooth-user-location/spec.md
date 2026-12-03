@@ -2,7 +2,7 @@
 
 **Feature Branch**: `003-smooth-user-location`
 **Created**: 2026-10-12
-**Status**: Draft
+**Status**: Done — the core (Kalman smoothing `utils/userLocationSmoothing.ts`, heading `utils/userHeading.ts`, `utils/throttleLatest.ts`) was carried into the native map's player dot (`utils/playerIndicatorController.ts`, `components/PlayerIndicator.tsx`) and released in prod2; the Leaflet / WebView parts were dropped with the move to native maps (005). (status updated 2026-12-03)
 **Priority**: Medium
 **Input**: User description: "Smooth, Google-Maps-like user location on the mission map (city-alert mobile, Leaflet WebView). Today the blue dot is removed and re-created on each update every 2 s, raw GPS fixes up to 20 m accuracy are shown unfiltered, leading-edge throttle drops early fixes, no accuracy circle, no heading, and updates are injected even when the map is hidden. Scope: glide between positions, accuracy-aware smoothing (display only), accuracy circle, never drop the latest fix, heading cone (compass when standing, GPS course when walking), stop sending location to the hidden map. Not a Google Maps migration. Motivation: jumpy dot observed testing in Prague old town." — "tikrai norėtųsi kaip Google Maps, kai viskas slenka taip gražiai po biskį"
 

@@ -1,5 +1,7 @@
 # city-alert-ai audit (2026-12-03)
 
+**Status**: Done 2026-12-03 — rebuilt as `city-mission-hub` (rules, docs, specs, skills); `city-alert-ai` is an archive. Not done by choice: agents, `npm run check`, runbooks, release checklist (when needed). (status updated 2026-12-03)
+
 **Scope**: the city-alert-ai repo as the working tool: what loads into every Claude Code session, commands, skills, agents, specs, memory.
 **Lens**: one developer, results first. A rule or file is worth keeping only if it changes what gets built, or protects against a real loss.
 **Method**: read the repo; counted slash commands in the 33 City Alert sessions (2026-11-03 … 2026-12-03, `~/.claude/projects`). Findings only, nothing changed.

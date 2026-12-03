@@ -1,5 +1,7 @@
 # 005 Native Maps — Research
 
+**Status**: Done — released in prod2 (native Google maps, task markers / sheet, game menu, new task and story screens). Leftovers (fixes, ideas, decisions, device checks) moved to [021](../021-prod2-follow-ups/spec.md); gap audit: [prod2-gaps.md](prod2-gaps.md). (status updated 2026-12-03)
+
 Migration of the in-game and route-preview maps in `city-alert` from Leaflet-in-WebView
 to `react-native-maps` 1.20.1 (Google provider). Work branch `reactmap`; base `prod`.
 Work list: [backlog.md](./backlog.md).

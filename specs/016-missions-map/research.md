@@ -1,6 +1,6 @@
 # 016 Missions map – research (proof of concept)
 
-Status (2026-12-02): Storybook (Leaflet) done; native map in the Geo tab, kept alive on the screen, events + ⚡ instance log; device check pending.
+**Status**: Storybook (Leaflet) and the native map in the Geo tab committed on `reactmap` (`ebd5df4`, 2026-12-02), not in prod2 — next release; device check pending. (status updated 2026-12-03)
 
 Built so far (city-alert, uncommitted):
 - (2026-12-01 later) flags (44 dp) stand at the mission centre (`location`); group circles are 88 dp; an area shows once wider than a group circle (> 88 dp)

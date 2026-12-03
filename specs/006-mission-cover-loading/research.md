@@ -1,5 +1,7 @@
 # 006 Mission Cover Loading — Research and Backlog
 
+**Status**: Done — cover shown when cached, CDN fallback, bundled covers (`missionCoverLoader`); released in prod2. (status updated 2026-12-03)
+
 Mission cover images (the `image` of each mission in `missions.json`, shown in the
 mission list and on the mission start screen) sometimes do not appear, or appear
 only after a long delay. The mission start screen is the main sales screen, so a
