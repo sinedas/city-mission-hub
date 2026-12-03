@@ -26,7 +26,7 @@ fi
 [ -L "$TARGET" ] && echo "Was: .claude -> $(readlink "$TARGET")"
 ln -sfn "$HUB_NAME/.claude" "$TARGET"
 echo "Now: .claude -> $HUB_NAME/.claude"
-echo "Back to the old config: ln -sfn city-alert-ai/.claude \"$TARGET\""
+echo "Back to the old config (run in $PARENT_DIR): ln -sfn city-alert-ai/.claude .claude && ln -sfn city-alert-ai/.ai .ai && ln -sfn city-alert-ai/.ai_project_memory .ai_project_memory"
 
 if [ "$PROFILE" = open ]; then
   mkdir -p "$HOME/.claude"

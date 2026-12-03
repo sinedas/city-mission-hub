@@ -11,7 +11,7 @@
 ```json
 {
   "type": "timepointer",
-  "image": "pentagrama.png",
+  "image": "pentagrama.svg",
   "text": [
     "Ant senos alchemiko durų išraižyta penkiakampė žvaigždė. Viršutiniame jos kampe budi Dvasia, o keturiuose likusiuose slepiasi stichijos.",
     "Sunkiosios stichijos – Žemė ir Vanduo – laikosi apačioje.",
@@ -49,7 +49,7 @@ Atsakymas vienintelis: **Vanduo → Ugnis → Oras → Žemė**.
 
 ## Paveikslėlis
 
-`pentagrama.png` (1000×1000) ir `pentagrama.svg` šiame aplanke. Pentagrama apskritime, viršutinis kampas pažymėtas taškeliu (Dvasia), kiti keturi tušti – ant jų negali būti stichijų ženklų, kitaip atsakymas matosi iš karto.
+`pentagrama.svg` (1000×1000) šiame aplanke; PNG ar WebP misijai, jei reikės, eksportuojamas iš jo. Pentagrama apskritime, viršutinis kampas pažymėtas taškeliu (Dvasia), kiti keturi tušti – ant jų negali būti stichijų ženklų, kitaip atsakymas matosi iš karto.
 
 ## Atmesti variantai
 

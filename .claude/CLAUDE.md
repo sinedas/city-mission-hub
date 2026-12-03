@@ -57,5 +57,5 @@ What may run on the current machine (network, databases, workspace) is decided b
 
 ## Where things are
 
-- [docs/](../docs/README.md): architecture, testing, how Claude sessions work here. Viewer: `npm run docs` in this repo → http://localhost:3000.
-- [specs/](../specs/README.md): one folder per feature (`NNN-short-name`, next 021), state at the top of each main file. **Write new specs only here**, never in `city-alert-ai/specs` (archive).
+- [docs/](../docs/README.md): architecture, conventions (read before writing backend or app code), deployment, testing, how Claude sessions work here. Viewer: `npm run docs` in this repo → http://localhost:3000.
+- [specs/](../specs/README.md): one folder per feature (`NNN-short-name`, next 021), state at the top of each main file. **Write new specs only here**, never in `city-alert-ai/specs` (archive). `/specify` writes one, `/verify` checks a change against rules, conventions and its spec.

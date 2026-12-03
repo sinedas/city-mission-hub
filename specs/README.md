@@ -1,6 +1,6 @@
 # Specs
 
-One folder per feature, `NNN-short-name`; the next number is 021. Each spec's state is at the top of its main file. New specs are written only here (moved from `city-alert-ai/specs` on 2026-12-03; that copy is an archive).
+One folder per feature, `NNN-short-name`; the next number is 021. Each spec's state is at the top of its main file. New specs: `/specify`, template in [`.claude/skills/specify/template.md`](../.claude/skills/specify/template.md). New specs are written only here (moved from `city-alert-ai/specs` on 2026-12-03; that copy is an archive).
 
 | # | Spec | Main file |
 |---|------|-----------|
@@ -8,7 +8,7 @@ One folder per feature, `NNN-short-name`; the next number is 021. Each spec's st
 | 002 | Persist only the current mission | [spec](002-persist-current-mission-only/spec.md) |
 | 003 | Smooth user location on the map | [spec](003-smooth-user-location/spec.md) |
 | 004 | Android R8 optimisation | [spec](004-android-r8-optimization/spec.md) |
-| 005 | Native maps (Leaflet → Google Maps), task screens, story screens | [research](005-native-maps/research.md), [backlog](005-native-maps/backlog.md) |
+| 005 | Native maps (Leaflet → Google Maps), task screens, story screens | [research](005-native-maps/research.md), [backlog](005-native-maps/backlog.md), [prod2 gaps](005-native-maps/prod2-gaps.md) |
 | 006 | Mission cover loading | [research](006-mission-cover-loading/research.md) |
 | 007 | App update | [research](007-app-update/research.md) |
 | 008 | Content hosting on Cloudflare Pages | [spec](008-content-hosting-pages/spec.md) |

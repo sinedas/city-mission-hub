@@ -36,7 +36,7 @@ flowchart LR
 | Component | Runs on | Notes |
 |-----------|---------|-------|
 | Mobile app | EAS builds, store + OTA updates (`expo-updates`, channel per profile) | offline-first: content cached, sync with a time budget at start and after a game |
-| Backend | Cloud Run (Docker, Node 24), region `europe-central2` | deploys on push to `prod` |
+| Backend | Cloud Run (Docker, Node 24), region `europe-central2`, 1–2 instances | deploys on push to `prod` ([deployment](deployment.md)) |
 | Database | Cloud SQL, PostgreSQL 15; locally Docker | migrations: `docker/postgres-init/NN-*.sql` (31), applied by hand, no tracking table |
 | Photos | Cloud Storage, signed URLs, 7-day retention | |
 | Content | `city-alert-data` → Cloudflare Pages | `url.json` read from raw GitHub branch `stage` |
@@ -56,21 +56,24 @@ flowchart LR
 5. App polls `GET …/status` and shows the result; the transformed image may arrive later.
 Daily caps on checks and transformations, counted per Vilnius day.
 
-**Races.** A race is created in the app or bought on the website (Montonio / Paysera → voucher email with the race code). Teams join with the code. Codes are 7 characters (5 digits + 2 letters) for new races; old builds get 6 digits. Leaderboard and photos of a 7-character race are only for its creator and participants.
+**Races.** A race is created in the app or bought on the website (Montonio → voucher email with the race code; Paysera switched off 2026-08-25). Teams join with the code. New codes are 7 characters (5 digits + 2 upper-case letters, letters in random positions); builds that do not identify themselves (older than prod2) still get 6 digits, since they can only type digits. Leaderboard and photos of a 7-character race are only for its creator and participants.
 
 **Accounts.** Anonymous device id by default; Google and Apple sign-in give a JWT (365 days). Subscriptions through RevenueCat (store purchases, webhook to the backend).
+
+**Access.** Most routes need the `X-API-Key` header (shipped in the app, so not a secret) and, where the user matters, the JWT. Workspace routes: IP whitelist + Basic Auth. Webhooks, contact form, Montonio and discounts: no API key, CORS limited to the website. Details: [conventions](conventions.md#backend-city-alert-backend).
 
 ## Outside services
 
 | Service | Used for |
 |---------|----------|
-| OpenAI, Google Gemini | photo check (two providers, failover) |
+| OpenAI; Gemini on Vertex AI (`@google-cloud/vertexai`, the older SDK) | photo check (two providers, failover) |
 | Vertex AI (`@google/genai`) | image transformation |
 | Cloud Storage, Cloud SQL, Cloud Run, Secret Manager | backend platform |
 | Cloudflare Pages | website, workspace, content media |
 | GitHub (raw) | `url.json` |
 | RevenueCat | in-app subscriptions |
-| Montonio, Paysera | website purchases |
+| Montonio | website purchases (Paysera before 2026-08-25) |
+| SMTP mail | voucher, contact, feedback and alert mails |
 | Google / Apple sign-in | accounts |
 | PostHog | product analytics, feature flags (app, website) |
 | Sentry | app crash reports |

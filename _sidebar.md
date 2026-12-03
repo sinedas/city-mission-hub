@@ -1,6 +1,10 @@
 - [Home](/)
 - Docs
   - [Architecture](docs/architecture.md)
+  - [Conventions](docs/conventions.md)
+  - [Deployment](docs/deployment.md)
+  - [Environments](docs/environments.md)
+  - [Running locally](docs/running.md)
   - [Testing](docs/testing.md)
   - [Claude sessions](docs/claude-sessions.md)
 - [Specs](specs/README.md)
