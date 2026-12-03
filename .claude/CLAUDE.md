@@ -16,7 +16,7 @@ This repo (`city-mission-hub`) holds the project docs, specs and this config. `c
 | `city-alert-manager` | Local Next.js tool for missions and photo transforms | |
 | `city-alert-tools` | Content scripts (covers, image tools, git transfer) | |
 | `city-mission-verslas` | Business documents (LT), own `CLAUDE.md` | |
-| `city-alert-ai` | Old AI-Kit config, kept as archive; its `specs/` until moved here | |
+| `city-alert-ai` | Old AI-Kit config, archive only (specs moved here 2026-12-03) | |
 
 ## Rules (every machine)
 
@@ -58,4 +58,4 @@ What may run on the current machine (network, databases, workspace) is decided b
 ## Where things are
 
 - [docs/](../docs/README.md): architecture, testing, how Claude sessions work here. Viewer: `npm run docs` in this repo → http://localhost:3000.
-- Specs: `city-alert-ai/specs/` (moving here next).
+- [specs/](../specs/README.md): one folder per feature (`NNN-short-name`, next 021), state at the top of each main file. **Write new specs only here**, never in `city-alert-ai/specs` (archive).

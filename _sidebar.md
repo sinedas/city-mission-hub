@@ -3,6 +3,8 @@
   - [Architecture](docs/architecture.md)
   - [Testing](docs/testing.md)
   - [Claude sessions](docs/claude-sessions.md)
+- [Specs](specs/README.md)
+  - [Backlog](specs/backlog.md)
 - Config
   - [CLAUDE.md](.claude/CLAUDE.md)
   - [Machine profiles](machines/README.md)

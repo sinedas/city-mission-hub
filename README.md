@@ -24,7 +24,7 @@ Plain Markdown with Mermaid diagrams; GitHub shows the same files.
 
 | Folder | What |
 |--------|------|
-| `.claude/` | `CLAUDE.md` (rules, repos, checks), `settings.json`, statusline, `skills/` (`pack-changes`: stage + diff + base64 to move changes to another computer) |
+| `.claude/` | `CLAUDE.md` (rules, repos, checks), `settings.json`, statusline, `skills/`: `pack-changes` (stage + diff + base64 to move changes to another computer), `sync-remote` (after the push there: check local files = remote, then align) |
 | `docs/` | architecture, testing, how sessions work |
 | `machines/` | machine profiles: restricted (default) or open |
 | `tools/` | `block-net.cjs` (blocks outside connections in test runs) |

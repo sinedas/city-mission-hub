@@ -1,0 +1,76 @@
+--- a/services/contentCache.ts
++++ b/services/contentCache.ts
+@@ -291,25 +291,22 @@
+   // running in the background. Either way it is not in the cache yet, so callers
+   // treating this as "not available" stay correct.
+   let failed = 0;
+-
+-  log.debug(`Downloading ${contentPaths.length} ${contentType} files, max ${MAX_CONCURRENT_DOWNLOADS} at a time`);
+ 
+-  // A pool of workers taking the next file as soon as theirs is done. Fixed
+-  // chunks waited for their slowest file (and paused between chunks), leaving
+-  // download slots idle; the peak stays MAX_CONCURRENT_DOWNLOADS either way.
+-  // Workers take files in list order, so callers can put urgent files first.
+-  let nextIndex = 0;
+-
+-  const worker = async () => {
+-    while (nextIndex < contentPaths.length) {
+-      const contentPath = contentPaths[nextIndex++];
++  // TEMPORARY (spec 015 comparison): old fixed-chunk download, do not commit
++  // Split into chunks for concurrency control
++  const chunks: string[][] = [];
++  for (let i = 0; i < contentPaths.length; i += MAX_CONCURRENT_DOWNLOADS) {
++    chunks.push(contentPaths.slice(i, i + MAX_CONCURRENT_DOWNLOADS));
++  }
++  
++  log.debug(`Downloading ${contentPaths.length} ${contentType} files in ${chunks.length} chunks of max ${MAX_CONCURRENT_DOWNLOADS}`);
++  
++  for (const chunk of chunks) {
++    const chunkPromises = chunk.map(async (contentPath) => {
+       const download = downloadContent(contentType, challengeCode, contentPath, onProgress);
+       // Bounded wait, unbounded transfer: downloadAsync takes no AbortSignal, so
+       // a slow CDN can only delay the caller, not stall it. The download keeps
+       // going and still moves the file into the cache for the next launch.
+-      // A timed-out transfer therefore keeps running while its worker moves on,
+-      // so the real in-flight count can briefly exceed the limit. Only cold-start
+-      // list artwork uses the timeout, and those files are small.
+       const success = perFileTimeoutMs
+         ? await raceWithTimeout(
+             download,
+@@ -323,7 +320,7 @@
+       } else {
+         failed++;
+       }
+-
++      
+       // Report progress
+       if (onProgress) {
+         onProgress({
+@@ -333,12 +330,22 @@
+           current: contentPath
+         });
+       }
++      
++      return success;
++    });
++    
++    // Wait for current chunk to complete before starting next
++    await Promise.all(chunkPromises);
++    
++    // Small delay between chunks to avoid overwhelming the server.
++    // Note: with perFileTimeoutMs set, a timed-out transfer keeps running past
++    // this point, so the real in-flight count can briefly exceed the limit. Only
++    // cold-start list artwork uses the timeout, and those files are small.
++    if (chunks.indexOf(chunk) < chunks.length - 1) {
++      await new Promise(resolve => setTimeout(resolve, 100));
+     }
+-  };
+-
+-  const workerCount = Math.min(MAX_CONCURRENT_DOWNLOADS, contentPaths.length);
+-  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+-
++  }
++  
+   return { completed, failed };
+ }
+ 
