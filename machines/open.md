@@ -1,0 +1,1 @@
+This machine is **open**: the "Machine rules (default: restricted)" section of `CLAUDE.md` does not apply here. It may call our backend and GCP, run the workspace and tests that reach outside services. The shared rules still apply; ask before anything that changes production data or deploys.

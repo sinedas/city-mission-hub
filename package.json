@@ -1,0 +1,10 @@
+{
+  "name": "city-mission-hub",
+  "private": true,
+  "scripts": {
+    "docs": "docsify serve . --port 3000"
+  },
+  "devDependencies": {
+    "docsify-cli": "4.4.4"
+  }
+}

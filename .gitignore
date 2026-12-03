@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+# machine-local Claude Code approvals
+.claude/settings.local.json

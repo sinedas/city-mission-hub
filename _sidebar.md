@@ -1,0 +1,8 @@
+- [Home](/)
+- Docs
+  - [Architecture](docs/architecture.md)
+  - [Testing](docs/testing.md)
+  - [Claude sessions](docs/claude-sessions.md)
+- Config
+  - [CLAUDE.md](.claude/CLAUDE.md)
+  - [Machine profiles](machines/README.md)
