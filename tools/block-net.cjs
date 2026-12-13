@@ -4,7 +4,9 @@
 const net = require('node:net');
 const dns = require('node:dns');
 
-const LOOPBACK = new Set(['localhost', '::1', '0:0:0:0:0:0:0:1']);
+// 0.0.0.0 and :: are this machine's own "any" address: server.listen() looks them up
+// (src/server.js binds 0.0.0.0), and a connection to them stays local.
+const LOOPBACK = new Set(['localhost', '::1', '0:0:0:0:0:0:0:1', '0.0.0.0', '::']);
 const isLoopback = (host) => !host || LOOPBACK.has(host) || /^127\./.test(host);
 
 function blocked(target) {

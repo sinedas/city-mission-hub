@@ -2,7 +2,7 @@
 
 **Feature Branch**: `017-memory-metrics`
 **Created**: 2026-12-02
-**Status**: P1–P4 committed on `reactmap` (`a74d0df`, `a5d75ba`, 2026-12-02), not in prod2 — next release; needs a new development build (native module). P5 device runs (§6) open. (status updated 2026-12-03)
+**Status**: Done (product owner, 2026-12-08) — P1–P4 built (`a74d0df`, `a5d75ba`: native memory module, ⚡ Memory panel, PostHog). (status updated 2026-12-08)
 **Priority**: Medium (no leak is known; this makes one visible before players hit it)
 **Input**: Repeatedly creating native maps (missions map after every mission screen, route preview on every open) may not free memory. Measure memory in the app itself — the ⚡ panel and logs, not only `adb shell dumpsys meminfo` — for every map and the other heavy places, then decide what to fix.
 

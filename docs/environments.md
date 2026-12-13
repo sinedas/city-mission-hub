@@ -8,7 +8,7 @@ Which setting lives where, read from the workflows and code on 2026-12-03. **Nam
 | Secret Manager | `gcloud secrets …` by hand (not CI); Cloud Run reads `:latest` | backend secrets |
 | GitHub variables / secrets | repo settings | CI only: deploy credentials, values passed into a build or deploy |
 | EAS (`eas.json` `env` + expo.dev environment variables) | `eas.json` in git; sensitive ones on expo.dev | app build-time settings (`EXPO_PUBLIC_*`, Maps keys) |
-| `url.json` (content repo, branch `stage`) | git push | app run-time switches, live at once for every installed app |
+| `v1/url.json` (content repo, branch `stage`; root `url.json` is a generated copy) | git push | app run-time switches, live at once for every installed app |
 | `.env` / `.env.local` | each machine, not in git | local runs; never read by Claude |
 
 ## Backend (`city-alert-backend`)
@@ -35,7 +35,7 @@ Which setting lives where, read from the workflows and code on 2026-12-03. **Nam
 - **GitHub**: secret `EXPO_TOKEN` (CI builds).
 - `EXPO_PUBLIC_*` values are compiled into the app: they are public, never put a secret there.
 
-**`url.json`** (content repo, `stage`), read by the app at start: `baseUrl`, `mediaBaseUrl` (Cloudflare Pages), `apiEnabled`, `apiUrl` (backend), `remoteMissionList`, `remoteMissions`, `remoteCollections`, `remoteMissionVersions` (per mission), `tileProvider`, `appUpdate` (`ios`, `android`, `highlights`: minimum / recommended build and what's new). Old builds read it too: only add fields, don't rename.
+**`url.json`** (content repo, `stage`). Edit `v1/url.json` only; `node scripts/mission-hashes.js` copies it to the root `url.json` and pre-commit refuses differing copies (spec 029). Builds with spec 029 read the Pages copy first, the GitHub root copy as fallback; older builds only the GitHub one. Read by the app at start: `baseUrl`, `mediaBaseUrl` (Cloudflare Pages), `apiEnabled`, `apiUrl` (backend), `remoteMissionList`, `remoteMissionHashes` (per mission file, written by `node scripts/mission-hashes.js`, checked by pre-commit; a mission listed here is remote for builds with spec 028), `remoteMissions` and `remoteMissionVersions` (read only by builds before spec 028; the script sets a changed mission's tag to `2.0.0`), `remoteCollections`, `tileProvider`, `appUpdate` (`ios`, `android`, `highlights`: minimum / recommended build and what's new). Old builds read it too: only add fields, don't rename.
 
 ## Website (`city-alert-web`)
 

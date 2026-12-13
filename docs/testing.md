@@ -4,7 +4,7 @@ How to run the tests per repo. On a **restricted** machine (the default, [machin
 
 ## Network block
 
-On a restricted machine every Node test run loads [`tools/block-net.cjs`](../tools/block-net.cjs). Any connection or DNS lookup outside the machine throws `EBLOCKEDNET`; localhost, `127.x`, `::1` and Unix sockets pass, so a local Postgres works.
+On a restricted machine every Node test run loads [`tools/block-net.cjs`](../tools/block-net.cjs). Any connection or DNS lookup outside the machine throws `EBLOCKEDNET`; localhost, `127.x`, `::1`, the any-address `0.0.0.0` / `::` (a server binding locally) and Unix sockets pass, so a local Postgres works.
 
 ```bash
 NODE_OPTIONS="--require <workspace>/city-mission-hub/tools/block-net.cjs" npx jest <file>
@@ -21,29 +21,24 @@ Report what was run and that nothing outside was reached. A test that fails with
 
 ## Backend (`city-alert-backend`)
 
-- `npm test` (Jest, ESM). Known failure: `archiveServiceReview.test.js` (`listArchivePhotos`).
+- `npm test` (Jest, ESM): unit tests, all pass (since 2026-12-08).
 - `jest.config` has `resetMocks: true`: mock implementations are wiped before each test, so set them in `beforeEach`.
 - External SDKs (`@google/genai`, Cloud Tasks, GCS, OpenAI) are always mocked.
-- Never run the whole integration folder: some suites (photo validation) may call out. One suite per Jest run.
 
-### Integration tests against a local database
+### Integration tests against a local database (spec 023)
 
-- Container `city-alert-postgres`, database **`city_alert_test`** (all `docker/postgres-init` migrations applied). Never the dev database `city_alert`: the helpers `TRUNCATE`.
-- Login role `city_alert_tester` (password = role name, grants only on `city_alert_test`), so no password from `.env` is needed.
-- Run with an explicit URL and port:
+```bash
+npm run test:integration                                   # all suites
+npm run test:integration -- __tests__/integration/api/<suite>.test.js
+```
 
-  ```bash
-  DATABASE_URL=postgres://city_alert_tester:city_alert_tester@localhost:5432/city_alert_test \
-  PORT=0 NODE_OPTIONS="--require <hub>/tools/block-net.cjs" npx jest __tests__/integration/api/<suite>.test.js
-  ```
-
-  `PORT=0`: `server.js` listens at import, so two suites in one run clash (`EADDRINUSE`).
-- A new migration must be applied to `city_alert_test` by hand and the tester granted on new tables:
-
-  ```bash
-  docker exec -i city-alert-postgres psql -U city_alert_user -d city_alert_test < docker/postgres-init/<file>.sql
-  ```
-- `__tests__/helpers/testDb.js` default ids are not UUIDs: pass `id: randomUUID()`.
+- The script sets `DATABASE_URL` to the throw-away database **`city_alert_autotest`** (container `city-alert-postgres`, role `city_alert_tester`, password = role name), `PORT=0`, `NODE_ENV=test` and loads the backend's own copy of the network block (`__tests__/helpers/block-net.cjs`).
+- `__tests__/integration/globalSetup.js` drops and recreates `city_alert_autotest` and applies every `docker/postgres-init/*.sql` in order before each run, so no migration is applied by hand. It refuses any other database name.
+- **`city_alert_test` is the owner's own test data and `city_alert` the dev database: tests never use them.** `testDb.js` also refuses any database without `test` in its name.
+- One-time setup per container: `ALTER ROLE city_alert_tester CREATEDB;`.
+- Suites run one at a time (`maxWorkers: 1`) because they share the database and truncate it.
+- GCS (`src/services/storage.js`) is mocked with `jest.unstable_mockModule` in suites that reach it; use plain functions, not `jest.fn()`, because of `resetMocks`.
+- `testDb.js` `createTestGame` / `createTestRace` / `createTestJob` insert every field passed (UUID / 21-character ids by default).
 
 ## Web (`city-alert-web`)
 

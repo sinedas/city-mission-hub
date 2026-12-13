@@ -2,7 +2,7 @@
 
 **Feature Branch**: `011-security-hardening-race-code`
 **Created**: 2026-11-05
-**Status**: Partly live — S1 (1–4, 5b) deployed; minimum-version gate and update screens released in prod2; R8 on in prod2. S3 (7-character codes, race access check) built 2026-12-02: app side in prod2, backend uncommitted, migration 31 not applied. Device checks open (`specs/005-native-maps/prod2-gaps.md`). (status updated 2026-12-03)
+**Status**: Live (backend security done) — S1 1–5, 5b and S3 19–23, 25, 26 deployed (backend pushed to `prod` 2026-12-08, migrations 29–31 applied, unit + integration in CI and e2e green); app side (S2: 7-character code input, identity headers, update gate, R8) in the stores with prod2 1.0.61 (161). Left: website success page text (27), ops checks 6–7 (owner), S4 29–31 later in a separate spec. (status updated 2026-12-08)
 **Priority**: High
 **Input**: User description: "Security question: knowing the apiKey, can someone read other players' photos, and what else can be read? Then: prioritise backend fixes for today; force players onto the new app version (prod2 release with native maps) by switching race codes to 7 characters; fold in R8 (spec 004) and the launch update check (spec 007); send the real app version on game start so it is visible in city-alert-workspace. Work iteratively from a separate backlog." Follow-up (2026-11-05): "incorporate `specs/007-app-update/research.md`: have a minimum version requirement and force the user to update."
 
@@ -35,8 +35,8 @@ As the **app publisher**, I want **to see which app version each game was played
 | SEC-01 | API key is hard-coded in the app (`'dev-test-key-12345'`), and the backend falls back to the same value when the env variable is missing. The production key is therefore effectively public | All findings below are reachable by anyone | `city-alert/constants/gameDefaults.ts` `API_CONFIG.apiKey`; `city-alert-backend/src/server.js:27` |
 | SEC-02 | Race lookup by code returns the race ID for any race, joinable or not. Codes are 6 digits (900 000 combinations), `Math.random()`, no rate limiting. Race ID opens race photos (all teams, signed URLs) and race leaderboard (team names, points, game IDs) | Enumerate codes → photos of every race in the last 7 days | `raceRoutes.ts` `GET /:raceCode`; `raceService.ts#getRaceByCode()`, `#getRacePhotos()`, `#getRaceLeaderboard()`; `raceCodeGenerator.ts#generateRandomCode()` |
 | SEC-03 | Game photos are returned for any game ID; only the UUID format is checked | Combined with SEC-04 → photos of any listed game | `gameController.ts#getPhotos()` |
-| SEC-04 | Other players' game IDs are exposed: mission leaderboard (`firstPlace` + 3-row window), game history leaderboard context, race leaderboard (all participants), race photos | Feeds SEC-03 and SEC-05 | `gameStatsService.ts#buildLeaderboardContext()`, `#getMissionLeaderboard()`; `raceService.ts#getRaceLeaderboard()` |
-| SEC-05 | Game end, task log, game state and rate-prompt endpoints accept any game ID without an owner check | Scores and leaderboards can be tampered with | `gameRoutes.ts` `/:gameId/end`, `/task`, `/state`, `/rate-prompt` |
+| SEC-04 | Other players' game IDs are exposed: mission leaderboard (`firstPlace` + 3-row window), game history leaderboard context, race leaderboard (all participants), race photos | Feeds SEC-03 and SEC-05; closed for all games by FR-C07 | `gameStatsService.ts#buildLeaderboardContext()`, `#getMissionLeaderboard()`; `raceService.ts#getRaceLeaderboard()` |
+| SEC-05 | Game end, task log, game state and rate-prompt endpoints accept any game ID without an owner check | Scores and leaderboards can be tampered with; mitigated by FR-C07 (no source of other players' game IDs), owner check FR-C08 dropped 2026-12-08 | `gameRoutes.ts` `/:gameId/end`, `/task`, `/state`, `/rate-prompt` |
 | SEC-06 | Mock sign-in is open on the shared dev+prod backend. With a victim's device ID it moves the victim's games and races to the shared mock account; if the mock account did not exist, it takes over the victim's anonymous account | Data theft/loss; anyone can obtain the shared mock account token | `authController.ts#authMock()`; `authService.ts#migrateGamesAndRacesToNewUserId()` |
 | SEC-07 | Admin IP whitelist reads the first `X-Forwarded-For` value, which the client controls | IP whitelist bypass; only the admin password remains | `adminAuth.js#getClientIP()` |
 | SEC-08 | No rate limiting anywhere (including admin Basic Auth and photo validation) | Brute force of race codes and admin password; AI cost abuse | `server.js` (no limiter) |
@@ -72,7 +72,7 @@ As the **app publisher**, I want **to see which app version each game was played
 - **Stage 1 — Backend, today (no app change, no breakage for prod 1.0.26 / prod2):** close the photo paths (SEC-02 for finished races, SEC-03), close the mock sign-in abuse (SEC-06), fix the admin IP check (SEC-07), add rate limiting (SEC-08). Check photo storage cleanup.
 - **Stage 2 — App release prod2 (together with 005 native maps):** new race code format, device ID and app version on every request, real app version on game start, clear "not allowed" message, launch update check with must / recommended update screens and a mission-level "needs a newer app" safety net, R8 (004).
 - **Manual step (product owner, whenever needed):** edit `minBuild` / `recommendedBuild` in `url.json`; advisable only after the build is live in that platform's store.
-- **Stage 3 — Backend, a few days after prod2 is live in both stores:** new-format codes for purchases and for race creation from new apps; strict participation and owner checks for new-format races and new-app games; purchase email and payment success page tell buyers to update.
+- **Stage 3 — Backend, a few days after prod2 is live in both stores:** new-format codes for purchases and for race creation from new apps; strict participation check for new-format races; other players' game IDs hidden everywhere (FR-C07); purchase email and payment success page tell buyers to update.
 - **Stage 4 — Later, when old-build traffic is low:** raise the minimum supported build (007), strict checks for everyone, remove device-ID-only identity.
 
 **Test Cases / Acceptance Scenarios:**
@@ -166,7 +166,7 @@ As the **app publisher**, I want **to see which app version each game was played
     - then the request is refused
     - and participants (by device ID or user token) and the creator still see them
     {Source: Conversation 2026-11-05, ID: SEC-02}
-- **TC-20:** Strict owner check on new-app game - Given a game started by prod2 or newer, when end/task/state/rate-prompt is sent by someone other than its owner
+- **TC-20 (dropped 2026-12-08 with FR-C08):** Strict owner check on new-app game - Given a game started by prod2 or newer, when end/task/state/rate-prompt is sent by someone other than its owner
     - then it is refused and the game is not changed
     {Source: AI/Specify, ID: SEC-05}
 
@@ -235,8 +235,8 @@ As the **app publisher**, I want **to see which app version each game was played
 - **FR-C04**: New-format codes MUST use 5 digits and 2 letters in random positions, MUST NOT use O, I or L, and MUST be unique across all races (not only active ones). {Source: Clarification R1, ID: Q1}
 - **FR-C05**: Race lookup and join MUST accept both formats, case-insensitively. {Source: Conversation}
 - **FR-C06**: For new-format races, race photos and race leaderboard MUST be returned only to participants (by user token or device ID) and to the race creator. Legacy races keep today's behaviour. {Source: Conversation, ID: SEC-02}
-- **FR-C07**: Mission leaderboard and game history leaderboard context MUST NOT expose other players' real game IDs; each other player's row MUST carry a stable substitute identifier. The requester's own row and own game ID stay real. {Source: Conversation, ID: SEC-04}
-- **FR-C08**: For games started by prod2 or newer (by recorded app version), game end, task log, game state and rate-prompt MUST be accepted only from the game owner. Older games keep today's behaviour. {Source: AI/Specify, ID: SEC-05}
+- **FR-C07**: Mission leaderboard, game history leaderboard context, race leaderboard and race photos MUST NOT expose other players' real game IDs; each other player's row MUST carry a stable substitute identifier (a short hash of the game ID, computed in the response; no schema change, no app change). The requester's own row and own game ID stay real. Applies to all games and races, old and new. {Source: Conversation 2026-11-05, extended 2026-12-08, ID: SEC-04, SEC-05}
+- ~~**FR-C08**: For games started by prod2 or newer (by recorded app version), game end, task log, game state and rate-prompt MUST be accepted only from the game owner. Older games keep today's behaviour.~~ **Dropped 2026-12-08**: replaced by FR-C07 (game IDs are random UUIDs; with no source of other players' IDs they cannot be targeted). {Source: AI/Specify, ID: SEC-05}
 - **FR-C09**: Game end MUST NOT change a game that has already ended. To be verified against current behaviour first. {Source: Conversation, ID: SEC-05}
 - **FR-C10**: The purchase email and payment success page MUST tell buyers that the code works only in the latest app version and how to update. Text written by the product owner. {Source: Conversation, ID: forced update}
 
@@ -273,7 +273,7 @@ As the **app publisher**, I want **to see which app version each game was played
 
 - Stage 1: FR-B01 to FR-B08 implemented, unit and integration tests written, TC-1 to TC-9 verified on the shared backend; mock allowlist set before deploy
 - Stage 2: FR-A01 to FR-A16, FR-A19 implemented and tested; TC-10 to TC-16 (incl. TC-14a to TC-14h) pass on staging and internal testing builds; prod2 live in both stores
-- Stage 3: FR-C01 to FR-C10 implemented and tested; TC-17 to TC-20 verified; spec 006 contract annotated for FR-C07
+- Stage 3: FR-C01 to FR-C10 (except dropped FR-C08) implemented and tested; TC-17 to TC-19 verified; spec 006 contract annotated for FR-C07
 - Project memory updated: backend constitution (auth model, rate limits, mock allowlist, race code format), architecture (security section)
 - Changelog entries in `city-alert` and `city-alert-backend`
 
@@ -433,6 +433,9 @@ A few days after release, purchased codes switch to the new format. Buyers must 
 ### Round 4 (2026-11-05) — rate limiting and shared IPs
 - Q (raised by user): Mobile carriers may put many players behind one IP — will rate limiting block them? → A: Yes, plain per-IP limits could. Count only failed requests (race code not found, failed admin login); no overall or photo-validation limit.
 - Q: Race code lookup limit? → A: 20 failed lookups per minute per IP (user's choice; acceptable together with FR-B01).
+
+### Round 5 (2026-12-08) — game owner check
+- Q: Owner check for end / task / state / rate-prompt only on games started by prod2+ (FR-C08)? → A: Dropped: telling old and new games apart by recorded app version is confusing, and a wrong refusal silently loses results. Instead hide other players' real game IDs everywhere they are returned (FR-C07 extended to race leaderboard and race photos). Checked: no DB change and no app change needed.
 
 ### Earlier decisions in the same conversation (2026-11-05)
 - Development and production use the same backend → mock sign-in restricted, not disabled.

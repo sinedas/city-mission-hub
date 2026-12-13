@@ -3,7 +3,7 @@
 **Feature Branch**: `009-image-transformation-scaling`
 **Created**: 2026-11-03
 **Updated**: 2026-11-13 (target chain in prod, image-only output, open items in stage 1)
-**Status**: Stages 0b and 1 deployed to prod 2026-11-09 (`gemini-3.1-flash-image` on `global`); `TRANSFORM_TARGETS` chain deployed 2026-11-12; `responseModalities: ['IMAGE']` changed 2026-11-12, not yet deployed. Stage 2 planned 2026-11-10 (`plan-stage-2.md`, `quickstart-stage-2.md`), not started
+**Status**: Done (product owner, 2026-12-08) — new Gemini model in prod since 2026-11-09 (`gemini-3.1-flash-image` on `global`), `TRANSFORM_TARGETS` chain 2026-11-12, `responseModalities: ['IMAGE']` committed `4a69094` 2026-11-13 and deployed. Stage 2 (Cloud Tasks dispatch, `plan-stage-2.md`) not started: kept as a later idea, tracked as platform audit item 24. (status updated 2026-12-08)
 **Priority**: High (current model retires 2027-03-15)
 **Input**: User description: "Two parallel `gemini-2.5-flash-image` calls from my account fail — the second throws an error; I worked around it with a semaphore, but that will not scale. Rethink transformations: add priorities (paid mission first, free not), consider scenarios where transformed photos arrive later, experiment with `location: 'global'`. Check whether Gemini 3.1 Flash-Lite Image has the same problems." (2026-11-03) — "Work iteratively: stage 1 migrate to the new model, test on the other computer, deploy to prod; stage 2 Cloud Tasks, test that everything works with several Cloud Run instances. Specify together with delivery stages." (2026-11-09)
 

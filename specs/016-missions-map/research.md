@@ -1,8 +1,8 @@
 # 016 Missions map – research (proof of concept)
 
-**Status**: Storybook (Leaflet) and the native map in the Geo tab committed on `reactmap` (`ebd5df4`, 2026-12-02), not in prod2 — next release; device check pending. (status updated 2026-12-03)
+**Status**: Done (product owner, 2026-12-08). In `prod2`: map `c456a3c`, iOS fixes `ef4792a` (version 1.0.64); iOS device check OK 2026-12-04. (status updated 2026-12-08)
 
-Built so far (city-alert, uncommitted):
+Built (city-alert):
 - (2026-12-01 later) flags (44 dp) stand at the mission centre (`location`); group circles are 88 dp; an area shows once wider than a group circle (> 88 dp)
 - Areas or groups, never both on one screen: once any mission on screen has an area wider than a group circle, every mission on screen shows as area + flag; otherwise numbers and flags only. Only missions on the visible part decide. In the areas view each flag stays at its own centre (flags may overlap; smaller area's flag on top); only missions < 50 m apart are drawn side by side. Vilnius: numbers up to zoom 10, areas from 11 (Sovietai 4.5 km)
 - `utils/missionClusters.ts` – `view(bbox, zoom)`: mission areas (game circle `location` + `initialDiameter`, shown once wider than a group circle, drawn as a 64-point polygon since native circles are not tappable; larger below), flags, `supercluster` groups of the other flags, side-by-side row for one spot (west to east); `mapMissionsFor` (geo, language, build); tests `__tests__/unit/utils/missionClusters.test.ts`
@@ -24,7 +24,15 @@ Built so far (city-alert, uncommitted):
 
 - (2026-12-02) Kept alive, measured: once opened the map stays mounted while the mission list screen is open; the list and other tabs only hide it (`components/GeoScene.tsx`, opacity 0, no touches). Opening a mission replaces the screen, so the map is removed; the next one opens on the last camera and view (list / map), remembered in memory for the launch (`utils/missionsMapSession.ts`, `bboxForCamera`) - back from a mission returns to the map. Never during a game. ⚡ panel: `missions map created / removed #n · alive n · JS heap n MB` (`utils/mapInstances.ts`) and `missions map ready / loaded`; native memory only via `adb shell dumpsys meminfo`. PostHog: `missions_map_view_changed`, `_loaded`, `_group_tapped`, `_mission_selected`, `_mission_opened` (docs/POSTHOG_SETUP.md). Zoom tolerance 0.05 (`zoomLevel`): Android settles at 11.98 for 12, a number tap did nothing before
 
-Device check (Android + iOS): pictures and numbers draw (no blank/red markers), taps on numbers / pictures / areas, smooth pan + zoom with areas, opening view from Vilnius and Kaunas, sheet + "Atidaryti misiją", leaving the tab and coming back, tab swipe on the list still works.
+- (2026-12-04, `ef4792a` on `prod2`) iOS fixes after the first prod build:
+  - Tap on a mission area did not open the sheet: on iOS the overlays' `onPress` is a bubbling event, so the area tap also reached the map's `onPress` (`action: 'polygon-press'`), which closed the sheet. `mapPressClosesSheet` (`utils/taskPopupState.ts`, already used by the game map for `marker-press`) now ignores `polygon-press` too, and `MissionsMap` uses it.
+  - Groups went missing at random after zooming (e.g. 11 splits, only Kaunas 3 shows, Vilnius appears after a later move). Not the marker image (plain pins went missing too) and not the clustering (the view log listed the group). Cause: React Native 0.81's legacy view interop (`RCTLegacyViewManagerInteropComponentView.mm`), which react-native-maps 1.20.1 runs through on iOS, removes a child by index at once but defers a child inserted in the middle to the end of the update; once markers are added and removed in one update while others stay, the native order drifts from React's and a later removal takes the wrong marker. Fix: all areas and markers sit in one `React.Fragment` whose key changes with the drawn set, so each change removes everything from the end and appends again. Android applies children in order, so it should not have this bug (read from the code, not seen on a device); the fix runs there too.
+  - PostHog `missions_map_loaded` was sent after every pan / zoom on iOS (Google calls `onMapLoaded` after each tile render; ~150 events in a few minutes of testing); now once per map instance.
+  - Log row `missions map view` (zoom, mode, bbox, what should be drawn) on each settled camera, kept for future reports.
+  - Tests (offline, `block-net`): `MissionsMap.test.tsx` 15/15, `taskPopupState.test.ts`; full unit suite 4358 passed, 1 failed (`hrefLinksValidation`, needs the network). tsc 107 (baseline 106; none in the changed files).
+  - Also in the commit: Gradle cache `modules/app-memory/android/.gradle/` untracked and ignored.
+
+Device check (Android + iOS; iOS done 2026-12-04, Android pending): pictures and numbers draw (no blank/red markers), taps on numbers / pictures / areas, smooth pan + zoom with areas, opening view from Vilnius and Kaunas, sheet + "Atidaryti misiją", leaving the tab and coming back, tab swipe on the list still works.
 
 ## 0. Decisions (2026-12-01)
 

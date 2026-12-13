@@ -21,7 +21,8 @@ flowchart LR
   end
   Admin["Workspace<br/>city-alert-workspace"]
 
-  App -- "url.json (raw GitHub)" --> Data
+  App -- "url.json (fallback, old builds)" --> Data
+  App -- "v1/url.json (builds with spec 029)" --> Pages
   App -- "missions, tasks, media" --> Pages
   Data -- "copied to" --> Pages
   App -- "REST /v1, API key + JWT" --> API
@@ -39,14 +40,14 @@ flowchart LR
 | Backend | Cloud Run (Docker, Node 24), region `europe-central2`, 1–2 instances | deploys on push to `prod` ([deployment](deployment.md)) |
 | Database | Cloud SQL, PostgreSQL 15; locally Docker | migrations: `docker/postgres-init/NN-*.sql` (31), applied by hand, no tracking table |
 | Photos | Cloud Storage, signed URLs, 7-day retention | |
-| Content | `city-alert-data` → Cloudflare Pages | `url.json` read from raw GitHub branch `stage` |
+| Content | `city-alert-data` → Cloudflare Pages | `url.json`: Pages `v1/url.json` first, raw GitHub `stage` as fallback (spec 029); old builds GitHub only |
 | Website | Next.js static export on Cloudflare Pages | |
 | Workspace | Vite + React on Cloudflare Pages | IP whitelist + Basic Auth on the backend side |
 | Manager | local Next.js server reading the sibling repos | not deployed |
 
 ## Main flows
 
-**Content.** At start the app fetches `url.json` (from the `stage` branch). It names the content and media base URL, the backend `apiUrl`, remote mission versions, the minimum / recommended build (`appUpdate`) and feature settings. The app then compares mission versions with what it has bundled or cached and downloads only what changed. A push to `stage` changes this for every installed app.
+**Content.** At start the app fetches `url.json`: from Cloudflare Pages (`v1/url.json`, published with the content) and, if that fails or is slow, from raw GitHub `stage` (spec 029; older builds read only GitHub). It names the content and media base URL, the backend `apiUrl`, remote mission versions, the minimum / recommended build (`appUpdate`) and feature settings. The app then compares mission versions with what it has bundled or cached and downloads only what changed. A push to `stage` changes this for every installed app.
 
 **Photo task.**
 1. App: `POST /v1/photo/validate/init` (prompt from the task) → job id + signed upload URL.
@@ -56,11 +57,11 @@ flowchart LR
 5. App polls `GET …/status` and shows the result; the transformed image may arrive later.
 Daily caps on checks and transformations, counted per Vilnius day.
 
-**Races.** A race is created in the app or bought on the website (Montonio → voucher email with the race code; Paysera switched off 2026-08-25). Teams join with the code. Production issues 6-digit codes. 7-character codes (5 digits + 2 upper-case letters) and "leaderboard and photos only for the creator and participants" are built (spec 011 S3, 2026-12-02): the app side is in prod2 (accepts both), the backend side is uncommitted and needs migration 31 first. Builds older than prod2 can only type digits, so they will keep getting 6-digit codes.
+**Races.** A race is created in the app or bought on the website (Montonio → voucher email with the race code; Paysera switched off 2026-08-25). Teams join with the code. Since 2026-12-08 purchases and races created from prod2+ get 7-character codes (5 digits + 2 upper-case letters); their leaderboard and photos are only for the creator and participants (spec 011 S3). Builds older than prod2 can only type digits, so races they create keep 6-digit codes, which stay open as before.
 
 **Accounts.** Anonymous device id by default; Google and Apple sign-in give a JWT (365 days). Subscriptions through RevenueCat (store purchases, webhook to the backend).
 
-**Access.** Most routes need the `X-API-Key` header (shipped in the app, so not a secret) and, where the user matters, the JWT. Workspace routes: IP whitelist + Basic Auth. Webhooks, contact form, Montonio and discounts: no API key, CORS limited to the website. Details: [conventions](conventions.md#backend-city-alert-backend).
+**Access.** Most routes need the `X-API-Key` header (shipped in the app, so not a secret) and, where the user matters, the JWT or device id. Who may see which data (owner checks, hidden game ids, rate limits) is in [conventions → data access rules](conventions.md#backend-city-alert-backend). Workspace routes: IP whitelist + Basic Auth. Webhooks, contact form, Montonio and discounts: no API key, CORS limited to the website.
 
 ## Outside services
 
@@ -70,7 +71,7 @@ Daily caps on checks and transformations, counted per Vilnius day.
 | Vertex AI (`@google/genai`) | image transformation |
 | Cloud Storage, Cloud SQL, Cloud Run, Secret Manager | backend platform |
 | Cloudflare Pages | website, workspace, content media |
-| GitHub (raw) | `url.json` |
+| GitHub (raw) | `url.json` (fallback; old builds) |
 | RevenueCat | in-app subscriptions |
 | Montonio | website purchases (Paysera before 2026-08-25) |
 | SMTP mail | voucher, contact, feedback and alert mails |
@@ -81,4 +82,6 @@ Daily caps on checks and transformations, counted per Vilnius day.
 
 ## Known structural gaps
 
-From the platform audit (`specs/018-platform-audit`): one backend and one content branch for every environment; deploys not gated by tests; photo endpoints open to anyone with the (public) API key; no migration tracking.
+From the platform audit (`specs/018-platform-audit`): one backend and one content branch for every environment; no migration tracking. Photo validation job status / result still answer anyone with the job id (SEC-10, spec 011 stage 4).
+
+Closed since the audit: game and race photos are no longer open to anyone with the API key (spec 011); deploys are gated by unit + integration tests (spec 023, live 2026-12-08).

@@ -2,7 +2,7 @@
 
 **Feature Branch**: `008-content-hosting-pages` (spec folder only; city-alert-data work happens on its existing `stage` branch)
 **Created**: 2026-11-03
-**Status**: Done — content and media served from Cloudflare Pages (`url.json` `baseUrl` / `mediaBaseUrl`), live since 2026-11-06. Open: the content tests do not block the Pages deploy (Cloudflare dashboard setting). (status updated 2026-12-03)
+**Status**: Done — content and media served from Cloudflare Pages (`url.json` `baseUrl` / `mediaBaseUrl`), live since 2026-11-06. Open: the content tests do not block the Pages deploy (Cloudflare dashboard setting). FC-1 (`url.json` outside the deploy gate): builds with spec 029 (1.0.67 / 167, prod2 d8f19a3) read `v1/url.json` from Pages, published in the same deploy as the content (guarded by the tests only once the open setting above is fixed); older builds read the GitHub copy. (status updated 2026-12-13)
 **Priority**: High
 **Input**: User description: "Move city-alert-data content hosting (mission JSON + media) from jsDelivr to Cloudflare Pages (free plan) as it is, without changing the file structure, so that older app versions are not put at risk. Failing content tests must block a deploy. The switch and the rollback are one `url.json` change each. No app code change."
 

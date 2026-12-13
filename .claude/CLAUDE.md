@@ -50,7 +50,7 @@ These apply on every machine unless `~/.claude/city-mission.local.md` (outside g
 | Repo | Commands | Known baseline |
 |------|----------|----------------|
 | `city-alert` | `npx vitest run`, `npx tsc --noEmit`, `npx eslint <files>` | tsc 106 errors: add none |
-| `city-alert-backend` | `npm test`, `npm run typecheck` | 1 failing test: `archiveServiceReview` |
+| `city-alert-backend` | `npm test`, `npm run typecheck`, `npm run test:integration` (local Postgres) | all pass (since 2026-12-08) |
 | `city-alert-web` | `npx vitest run` | lint config broken |
 | `city-alert-workspace` | `npx tsc --noEmit` | its API client defaults to production |
 
